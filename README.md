@@ -2,13 +2,13 @@
 
 PDF oder Text hochladen und mit KI Fragen stellen — Antworten mit Quellenangabe.
 
-**Live:** https://rag-document-qa-api-318293260539.europe-west3.run.app
+**Live API (Google Cloud Run):** https://rag-document-qa-api-318293260539.europe-west3.run.app
 
 ## Stack
 
 - **Backend**: Python · FastAPI · ChromaDB · Gemini Embeddings (`text-embedding-004`) · Gemini Flash
 - **Frontend**: React · TypeScript · Tailwind CSS · Vite
-- **Deployment**: Render
+- **Deployment**: Google Cloud Run for the documented live API; a Render Blueprint is also included for an alternate deployment.
 
 ## Features
 
