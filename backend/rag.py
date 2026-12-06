@@ -2,6 +2,7 @@
 from __future__ import annotations
 import io
 import os
+import re
 import uuid
 
 import PyPDF2
@@ -15,15 +16,27 @@ EMBED_MODEL = "text-embedding-004"
 GEN_MODEL = "models/gemini-3.5-flash"
 
 _client: chromadb.Client | None = None
-_collection: chromadb.Collection | None = None
+_collections: dict[str, chromadb.Collection] = {}
 
 
-def _chroma():
-    global _client, _collection
-    if _collection is None:
+def _workspace_collection_name(workspace_id: str) -> str:
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", workspace_id):
+        raise ValueError("Ungültige Workspace-ID.")
+    try:
+        normalized = uuid.UUID(workspace_id).hex
+    except ValueError as exc:
+        raise ValueError("Ungültige Workspace-ID.") from exc
+    return f"dokumente_{normalized}"
+
+
+def _chroma(workspace_id: str):
+    global _client
+    if _client is None:
         _client = chromadb.Client()
-        _collection = _client.get_or_create_collection("dokumente")
-    return _collection
+    name = _workspace_collection_name(workspace_id)
+    if name not in _collections:
+        _collections[name] = _client.get_or_create_collection(name)
+    return _collections[name]
 
 
 def _genai() -> genai.Client:
@@ -49,7 +62,7 @@ def _embed(texts: list[str]) -> list[list[float]]:
     return [e.values for e in result.embeddings]
 
 
-def dokument_laden(inhalt: bytes, dateiname: str) -> int:
+def dokument_laden(inhalt: bytes, dateiname: str, workspace_id: str) -> int:
     if dateiname.lower().endswith(".pdf"):
         reader = PyPDF2.PdfReader(io.BytesIO(inhalt))
         text = "\n".join(s.extract_text() or "" for s in reader.pages)
@@ -57,8 +70,10 @@ def dokument_laden(inhalt: bytes, dateiname: str) -> int:
         text = inhalt.decode("utf-8", errors="ignore")
 
     chunks = _chunk_text(text)
+    if not chunks:
+        raise ValueError("Das Dokument enthält keinen lesbaren Text.")
     embeddings = _embed(chunks)
-    col = _chroma()
+    col = _chroma(workspace_id)
 
     ids = [str(uuid.uuid4()) for _ in chunks]
     col.add(
@@ -70,9 +85,9 @@ def dokument_laden(inhalt: bytes, dateiname: str) -> int:
     return len(chunks)
 
 
-def fragen(frage: str, top_k: int = 4) -> dict:
+def fragen(frage: str, workspace_id: str, top_k: int = 4) -> dict:
     client = _genai()
-    col = _chroma()
+    col = _chroma(workspace_id)
 
     if col.count() == 0:
         return {"antwort": "Bitte zuerst ein Dokument hochladen.", "quellen": []}
@@ -103,8 +118,8 @@ def fragen(frage: str, top_k: int = 4) -> dict:
     return {"antwort": antwort.text, "quellen": list(dict.fromkeys(quellen))}
 
 
-def kollektion_leeren() -> None:
-    global _collection
-    if _collection:
-        _client.delete_collection("dokumente")
-        _collection = _client.get_or_create_collection("dokumente")
+def kollektion_leeren(workspace_id: str) -> None:
+    name = _workspace_collection_name(workspace_id)
+    if _client is not None and name in _collections:
+        _client.delete_collection(name)
+        _collections.pop(name, None)
