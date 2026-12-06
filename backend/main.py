@@ -1,6 +1,8 @@
-from fastapi import FastAPI, HTTPException, UploadFile, File
+import uuid
+
+from fastapi import FastAPI, HTTPException, UploadFile, File, Header
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from rag import dokument_laden, fragen, kollektion_leeren
 
@@ -11,12 +13,23 @@ app.add_middleware(
     allow_origins=["http://localhost:5173", "http://localhost:5174",
                    "https://rag-document-qa-ui.onrender.com"],
     allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Workspace-ID"],
 )
 
 
 class FrageRequest(BaseModel):
-    frage: str
+    frage: str = Field(..., min_length=1, max_length=2000)
+
+
+def _workspace_id(value: str | None, *, create: bool = False) -> str:
+    if value is None:
+        if create:
+            return str(uuid.uuid4())
+        raise HTTPException(401, "Workspace-ID fehlt.")
+    try:
+        return str(uuid.UUID(value))
+    except ValueError:
+        raise HTTPException(400, "Ungültige Workspace-ID.") from None
 
 
 @app.get("/")
@@ -29,26 +42,36 @@ def health():
 
 
 @app.post("/dokument")
-async def dokument_hochladen(datei: UploadFile = File(...)):
+async def dokument_hochladen(
+    datei: UploadFile = File(...),
+    x_workspace_id: str | None = Header(default=None, alias="X-Workspace-ID"),
+):
+    workspace_id = _workspace_id(x_workspace_id, create=True)
+    dateiname = datei.filename or ""
     erlaubt = {".pdf", ".txt", ".md"}
-    suffix = "." + datei.filename.rsplit(".", 1)[-1].lower()
+    suffix = "." + dateiname.rsplit(".", 1)[-1].lower()
     if suffix not in erlaubt:
         raise HTTPException(400, f"Nur {', '.join(erlaubt)} erlaubt.")
-    inhalt = await datei.read()
+    inhalt = await datei.read(10 * 1024 * 1024 + 1)
     if len(inhalt) > 10 * 1024 * 1024:
         raise HTTPException(400, "Datei zu groß (max. 10 MB).")
-    anzahl = dokument_laden(inhalt, datei.filename)
-    return {"dateiname": datei.filename, "chunks": anzahl}
+    anzahl = dokument_laden(inhalt, dateiname, workspace_id)
+    return {"dateiname": dateiname, "chunks": anzahl, "workspace_id": workspace_id}
 
 
 @app.post("/fragen")
-def frage_stellen(body: FrageRequest):
-    if not body.frage.strip():
-        raise HTTPException(400, "Frage darf nicht leer sein.")
-    return fragen(body.frage)
+def frage_stellen(
+    body: FrageRequest,
+    x_workspace_id: str | None = Header(default=None, alias="X-Workspace-ID"),
+):
+    workspace_id = _workspace_id(x_workspace_id)
+    return fragen(body.frage.strip(), workspace_id)
 
 
 @app.delete("/dokumente")
-def dokumente_loeschen():
-    kollektion_leeren()
+def dokumente_loeschen(
+    x_workspace_id: str | None = Header(default=None, alias="X-Workspace-ID"),
+):
+    workspace_id = _workspace_id(x_workspace_id)
+    kollektion_leeren(workspace_id)
     return {"status": "geleert"}
