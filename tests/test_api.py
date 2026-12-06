@@ -28,7 +28,7 @@ def test_dokument_falscher_typ():
 
 def test_fragen_ohne_dokument():
     with patch("main.fragen", return_value={"antwort": "Bitte zuerst ein Dokument hochladen.", "quellen": []}):
-        res = client.post("/fragen", json={"frage": "Was steht drin?"})
+        res = client.post("/fragen", json={"frage": "Was steht drin?"}, headers={"X-Workspace-ID": "00000000-0000-0000-0000-000000000001"})
     assert res.status_code == 200
     assert "quellen" in res.json()
 
@@ -43,13 +43,13 @@ def test_dokument_hochladen_mock():
 def test_fragen_mit_antwort():
     mock_result = {"antwort": "Die Antwort ist 42.", "quellen": ["doc.pdf"]}
     with patch("main.fragen", return_value=mock_result):
-        res = client.post("/fragen", json={"frage": "Was ist die Antwort?"})
+        res = client.post("/fragen", json={"frage": "Was ist die Antwort?"}, headers={"X-Workspace-ID": "00000000-0000-0000-0000-000000000001"})
     assert res.status_code == 200
     assert res.json()["antwort"] == "Die Antwort ist 42."
 
 
 def test_dokumente_loeschen():
     with patch("main.kollektion_leeren"):
-        res = client.delete("/dokumente")
+        res = client.delete("/dokumente", headers={"X-Workspace-ID": "00000000-0000-0000-0000-000000000001"})
     assert res.status_code == 200
     assert res.json()["status"] == "geleert"
