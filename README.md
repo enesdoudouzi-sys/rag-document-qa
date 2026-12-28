@@ -1,56 +1,61 @@
 # RAG Document Q&A
 
-PDF oder Text hochladen und mit KI Fragen stellen — Antworten mit Quellenangabe.
+**Fragen an PDF-, Text- und Markdown-Dokumente stellen und Antworten mit Dateiquelle erhalten.**
 
-**Live API (Google Cloud Run):** https://rag-document-qa-api-318293260539.europe-west3.run.app
+> **Demo-Hinweis:** Die aktuelle API hat keine Anmeldung oder Nutzertrennung. Anfragen im selben Backend-Prozess verwenden dieselbe Chroma-Kollektion. Dokumenttext und Fragen werden an Google Gemini übermittelt. Nur mit den fiktiven Beispieldaten unten verwenden.
 
-## Stack
+## Was der Prototyp kann
 
-- **Backend**: Python · FastAPI · ChromaDB · Gemini Embeddings (`text-embedding-004`) · Gemini Flash
-- **Frontend**: React · TypeScript · Tailwind CSS · Vite
-- **Deployment**: Google Cloud Run for the documented live API; a Render Blueprint is also included for an alternate deployment.
+- PDF, TXT und Markdown bis 10 MB annehmen.
+- Text in überlappende Abschnitte zerlegen und mit Gemini einbetten.
+- relevante Textabschnitte über ChromaDB suchen und für eine Antwort an Gemini senden.
+- den Namen der Quelldatei mit der Antwort zurückgeben.
 
-## Features
+Die Quellenangabe nennt aktuell die Datei, nicht die genaue Seiten- oder Abschnittsnummer. Antworten können falsch oder unvollständig sein; Nutzer müssen sie mit dem Dokument abgleichen.
 
-- PDF, TXT und Markdown Upload
-- Automatisches Chunking und Embedding
-- Semantische Suche via ChromaDB
-- Antwort mit Quellenangabe (welches Dokument, welcher Abschnitt)
-- ChromaDB läuft im Backend-Prozess; keine externe Vektordatenbank nötig
-- Dokumenttext und Fragen werden für Embeddings und Antwortgenerierung an Google Gemini gesendet
+## Demo: Logistik-Arbeitsanweisung
 
-## Beispiel: Logistik-Arbeitsanweisung
+Die [lokale Demo](examples/logistics-sop/) nutzt eine fiktive Anweisung zur beschädigten Sendung. Sie enthält belegbare Fragen und eine Frage zu einer Frist, die im Dokument nicht genannt wird. Die Demo soll auch zeigen, ob das Modell eine fehlende Angabe offen benennt.
 
-Die [fiktive RAG-Demo](examples/logistics-sop/) beantwortet Fragen zu einer beschädigten Sendung mit Dokumentquelle und enthält eine Frage, deren Antwort im Dokument fehlt. Sie ist nur für lokale Vorführungen mit Beispieldaten gedacht.
+## Daten und Betriebsgrenzen
 
-## Sicherheit und Datenschutz
+- ChromaDB läuft im Prozessspeicher; Inhalte sind nach einem Neustart nicht dauerhaft vorhanden.
+- Es gibt keine Anmeldung und keine Trennung nach Nutzer oder Firma.
+- Das Backend kann Dokumente nicht gezielt pro Nutzer löschen, weil keine Nutzerbereiche existieren.
+- Für Embeddings und Antwortgenerierung werden Dokumenttext und Fragen an Google Gemini gesendet.
+- Den öffentlichen Live-Dienst nicht mit vertraulichen oder echten Betriebsdokumenten verwenden.
 
-Der aktuelle Prototyp hat eine gemeinsame flüchtige Dokumentenkollektion ohne Anmeldung oder Nutzertrennung. Personen mit Zugriff auf dieselbe API können die gespeicherten Beispieldokumente abfragen oder löschen. Der Inhalt ist nach einem Neustart nicht dauerhaft gespeichert. Dokumenttext und Fragen gehen an die Google Gemini API. Verwende den aktuellen Live-Dienst nicht mit echten oder vertraulichen Dokumenten.
+Vor einem echten Kundendokumenten-Pilot müssen Zugriffsschutz, getrennte Datenräume, Löschung und Datenverarbeitung für den konkreten Einsatz eingerichtet und geprüft werden.
 
-Ein Pilot mit Kundendokumenten benötigt vorab passende Zugriffskontrolle, getrennte Datenräume, Löschung und abgestimmte Datenverarbeitung. Der aktuelle Prototyp bietet diese Funktionen nicht.
+## Lokal starten
 
-## Lokale Entwicklung
+Voraussetzungen: Python 3.11+ und ein Google Gemini API-Key.
 
 ```bash
-# Backend
-cd backend
+git clone https://github.com/enesdoudouzi-sys/rag-document-qa.git
+cd rag-document-qa/backend
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-export GOOGLE_API_KEY=dein-key
+export GOOGLE_API_KEY="dein-api-key"
 uvicorn main:app --reload
-
-# Frontend
-cd frontend
-npm install
-npm run dev
 ```
 
-## Pilotangebot
+Die API ist unter `http://localhost:8000` erreichbar; Swagger unter `http://localhost:8000/docs`.
 
-Ein erster bezahlter Schritt kann ein Discovery-Termin mit fiktiven Beispieldaten sein. Das [Pilotangebot für eine Quellen-Suche in Arbeitsanweisungen](docs/pilotangebot-wissenssuche.md) beschreibt den begrenzten Umfang.
+## API
 
-## Tests
+| Methode | Route | Funktion |
+|---|---|---|
+| `GET` | `/health` | Status prüfen |
+| `POST` | `/dokument` | Datei hochladen und indexieren |
+| `POST` | `/fragen` | Frage an die geladenen Dokumente stellen |
+| `DELETE` | `/dokumente` | Gemeinsame Kollektion im laufenden Prozess leeren |
 
-```bash
-pip install pytest httpx
-pytest tests/ -v
-```
+## Einstiegsangebot
+
+Der erste Discovery-Termin kostet als Testangebot **199 € Festpreis**: 90 Minuten, ein Arbeitsablauf, bis zu zehn Fragen und eine Demo mit fiktiver Arbeitsanweisung. Das [Pilotangebot](docs/pilotangebot-wissenssuche.md) beschreibt Ergebnis und Grenzen.
+
+## Technik
+
+Python · FastAPI · ChromaDB · Google Gemini · React · TypeScript · Vite
