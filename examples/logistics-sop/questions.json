@@ -1,0 +1,17 @@
+[
+  {
+    "frage": "Was soll mit beschädigter Ware passieren, bevor sie geprüft wurde?",
+    "erwartet": "Sie wird getrennt, als Prüfung ausstehend markiert und nicht in den normalen Bestand übernommen.",
+    "quelle": "damaged-shipment-sop.md"
+  },
+  {
+    "frage": "Wen informiert das Team noch in derselben Schicht?",
+    "erwartet": "Die Schichtleitung.",
+    "quelle": "damaged-shipment-sop.md"
+  },
+  {
+    "frage": "Wie viele Kalendertage hat das Team für eine Reklamation?",
+    "erwartet": "Die Frist ist im Beispieldokument nicht festgelegt. Die Antwort sollte darauf hinweisen und keine Frist erfinden.",
+    "quelle": "damaged-shipment-sop.md"
+  }
+]
