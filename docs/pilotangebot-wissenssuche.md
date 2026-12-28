@@ -6,9 +6,9 @@ Logistik- und Lagerteams, die wiederkehrende Fragen zu internen Arbeitsanweisung
 
 ## Erster bezahlter Schritt
 
-Ein klar begrenzter Discovery- und Demo-Termin: Wir wählen gemeinsam einen Arbeitsablauf, formulieren echte Mitarbeiterfragen und prüfen die Antworten an einer eigens erstellten, fiktiven Beispielanweisung. Der Kunde erhält eine kurze Auswertung, welche Fragen die Demo belegt beantworten kann, wo sie sich enthalten muss und welche Anforderungen vor einem Einsatz mit echten Dokumenten fehlen.
+**199 € Festpreis** für einen 90-minütigen Discovery- und Demo-Termin. Wir wählen einen Arbeitsablauf, formulieren bis zu zehn typische Mitarbeiterfragen und prüfen die Antworten an einer fiktiven Beispielanweisung. Der Kunde erhält eine kurze Auswertung, welche Fragen die Demo belegt beantworten kann, wo sie sich enthalten muss und welche Anforderungen vor einem Einsatz mit echten Dokumenten fehlen.
 
-Umfang, Zeit und Festpreis werden vorab schriftlich vereinbart. Es gibt keine kostenlose kundenspezifische Entwicklung als Voraussetzung.
+Der Festpreis gilt für genau einen Prozess und synthetische Daten. Es gibt keine kostenlose kundenspezifische Entwicklung als Voraussetzung.
 
 ## Ergebnis
 
