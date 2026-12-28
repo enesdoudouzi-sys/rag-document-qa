@@ -60,7 +60,8 @@ export default function App() {
         <div>
           <div className="text-xs font-mono text-cyan-400 tracking-widest uppercase mb-1">RAG · Document Q&A</div>
           <h1 className="text-2xl font-bold font-mono">Frag dein Dokument</h1>
-          <p className="text-sm text-gray-500 mt-1">PDF oder Text hochladen — KI beantwortet deine Fragen auf Basis des Inhalts.</p>
+          <p className="text-sm text-gray-500 mt-1">Stelle Fragen zu deinem Dokument. Antworten zeigen die Quelldatei; prüfe sie am Original.</p>
+          <div role="note" className="mt-3 rounded-lg border border-amber-800 bg-amber-950/40 px-4 py-3 text-xs leading-relaxed text-amber-200">Demo mit fiktiven Dateien: Dokumenttext und Fragen werden an Google Gemini gesendet. Der Server verwendet eine gemeinsame, temporäre Sammlung ohne Nutzertrennung. Keine echten oder vertraulichen Dokumente hochladen.</div>
         </div>
 
         {/* Upload */}
