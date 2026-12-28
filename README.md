@@ -16,7 +16,8 @@ PDF oder Text hochladen und mit KI Fragen stellen — Antworten mit Quellenangab
 - Automatisches Chunking und Embedding
 - Semantische Suche via ChromaDB
 - Antwort mit Quellenangabe (welches Dokument, welcher Abschnitt)
-- Vollständig lokal — keine externe Vektordatenbank nötig
+- ChromaDB läuft im Backend-Prozess; keine externe Vektordatenbank nötig
+- Dokumenttext und Fragen werden für Embeddings und Antwortgenerierung an Google Gemini gesendet
 
 ## Lokale Entwicklung
 
@@ -32,6 +33,10 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Pilotangebot
+
+Ein erster bezahlter Schritt kann ein Discovery-Termin mit fiktiven Beispieldaten sein. Das [Pilotangebot für eine Quellen-Suche in Arbeitsanweisungen](docs/pilotangebot-wissenssuche.md) beschreibt den begrenzten Umfang.
 
 ## Tests
 
