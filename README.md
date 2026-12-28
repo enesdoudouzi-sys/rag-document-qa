@@ -19,6 +19,16 @@ PDF oder Text hochladen und mit KI Fragen stellen — Antworten mit Quellenangab
 - ChromaDB läuft im Backend-Prozess; keine externe Vektordatenbank nötig
 - Dokumenttext und Fragen werden für Embeddings und Antwortgenerierung an Google Gemini gesendet
 
+## Beispiel: Logistik-Arbeitsanweisung
+
+Die [fiktive RAG-Demo](examples/logistics-sop/) beantwortet Fragen zu einer beschädigten Sendung mit Dokumentquelle und enthält eine Frage, deren Antwort im Dokument fehlt. Sie ist nur für lokale Vorführungen mit Beispieldaten gedacht.
+
+## Sicherheit und Datenschutz
+
+Der aktuelle Prototyp hat eine gemeinsame flüchtige Dokumentenkollektion ohne Anmeldung oder Nutzertrennung. Personen mit Zugriff auf dieselbe API können die gespeicherten Beispieldokumente abfragen oder löschen. Der Inhalt ist nach einem Neustart nicht dauerhaft gespeichert. Dokumenttext und Fragen gehen an die Google Gemini API. Verwende den aktuellen Live-Dienst nicht mit echten oder vertraulichen Dokumenten.
+
+Ein Pilot mit Kundendokumenten benötigt vorab passende Zugriffskontrolle, getrennte Datenräume, Löschung und abgestimmte Datenverarbeitung. Der aktuelle Prototyp bietet diese Funktionen nicht.
+
 ## Lokale Entwicklung
 
 ```bash
