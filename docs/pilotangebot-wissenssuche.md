@@ -1,28 +1,31 @@
-# Pilotangebot: Fragen zu Arbeitsanweisungen mit Quellen beantworten
+# Pilotangebot: Quellen-Suche in Arbeitsanweisungen
 
-## Zielgruppe
+## Für wen
 
-Logistik- und Lagerteams, die wiederkehrende Fragen zu internen Arbeitsanweisungen beantworten müssen und prüfen möchten, ob eine Suche mit Quellenangabe Zeit spart.
+Logistik- und Lagerteams, die wiederkehrende Fragen zu Arbeitsanweisungen beantworten und prüfen möchten, ob eine Suche mit Quellenangabe dafür taugt.
 
-## Erster bezahlter Schritt
+## Einstiegsangebot
 
-**199 € Festpreis** für einen 90-minütigen Discovery- und Demo-Termin. Wir wählen einen Arbeitsablauf, formulieren bis zu zehn typische Mitarbeiterfragen und prüfen die Antworten an einer fiktiven Beispielanweisung. Der Kunde erhält eine kurze Auswertung, welche Fragen die Demo belegt beantworten kann, wo sie sich enthalten muss und welche Anforderungen vor einem Einsatz mit echten Dokumenten fehlen.
+**199 € Festpreis** für einen 90-minütigen Discovery- und Demo-Termin zu genau einem Arbeitsablauf.
 
-Der Festpreis gilt für genau einen Prozess und synthetische Daten. Es gibt keine kostenlose kundenspezifische Entwicklung als Voraussetzung.
+Wir formulieren bis zu zehn typische Fragen und vergleichen die Antworten an einer fiktiven Beispielanweisung. Das Ergebnis ist eine kurze Auswertung: welche Fragen belegt beantwortet werden, wo das System sich enthalten sollte und welche Inhalte oder Schutzmaßnahmen vor einem echten Dokumenten-Pilot fehlen.
 
-## Ergebnis
+Enthalten:
+- ein Gespräch zu einem Arbeitsablauf;
+- bis zu zehn Fragen für die Demo;
+- eine Antwort mit Dateiquelle und eine bewusst unbeantwortbare Frage;
+- eine kurze Ergebnisliste mit Grenzen und nächsten Schritten.
 
-- Eine priorisierte Liste mit 10 bis 15 typischen Fragen aus einem Teamprozess.
-- Ein reproduzierbarer Demoablauf mit Quellenangabe und mindestens einer bewusst unbeantwortbaren Frage.
-- Ein Ergebnisblatt mit Antwortqualität, fehlenden Inhalten und empfohlenen nächsten Schritten.
-- Eine technische Checkliste für Zugriffsschutz, Nutzertrennung, Löschung und Datenverarbeitung vor einem echten Dokumentenpilot.
+Es gibt keine kostenlose kundenspezifische Entwicklung als Voraussetzung.
 
 ## Aktuelle technische Grenze
 
-Der bestehende Prototyp hat eine gemeinsame flüchtige Dokumentenkollektion ohne Benutzeranmeldung oder Mandantentrennung. Dokumenttext und Fragen werden an Google Gemini zur Embedding- und Antwortgenerierung übermittelt. Daher wird dieser Stand nur mit fiktiven Beispieldaten demonstriert.
+Der Prototyp verwendet eine gemeinsame, flüchtige Dokumentenkollektion ohne Anmeldung oder Nutzertrennung. Dokumenttext und Fragen werden für Embeddings und Antwortgenerierung an Google Gemini übermittelt. Deshalb werden in diesem Einstiegsangebot ausschließlich fiktive Beispieldaten verwendet.
 
 Ein Pilot mit echten Betriebsdokumenten beginnt erst nach schriftlicher Freigabe und nachdem Zugriffsschutz, getrennte Datenräume, Löschung, Hosting und Datenverarbeitung passend eingerichtet und geprüft wurden. Das ist nicht Bestandteil des aktuellen Prototyps.
 
-## Erste Nachricht
+Quellenangaben bezeichnen derzeit die Quelldatei, nicht eine verifizierte Fundstelle. Antworten können falsch oder unvollständig sein und müssen am Original geprüft werden.
 
-> Hallo [Name], ich teste eine Quellen-Suche für Logistik-Arbeitsanweisungen: Mitarbeitende stellen eine Frage und erhalten eine Antwort mit Dokumentquelle; wenn die Anweisung etwas nicht festlegt, soll das System die Lücke benennen. Ich suche ein Team für einen kleinen, bezahlten Discovery-Termin mit fiktiven Beispieldaten. Wir legen Fragen, Ergebnis und Festpreis vorher fest. Wäre das für euch interessant?
+## Erste Kontakt-Nachricht
+
+> Hallo [Name], ich teste eine Quellen-Suche für Logistik-Arbeitsanweisungen: Mitarbeitende stellen eine Frage und erhalten eine Antwort mit Dateiquelle; wenn die Anweisung etwas nicht festlegt, soll das System die Lücke benennen. Ich biete dazu einen 90-minütigen Discovery-Termin mit fiktiven Daten für 199 € Festpreis an. Wäre das für euch interessant?
