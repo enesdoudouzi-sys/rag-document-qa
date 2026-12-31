@@ -5,6 +5,7 @@ const API = import.meta.env.VITE_API_URL ? `https://${import.meta.env.VITE_API_U
 type Nachricht = { rolle: 'user' | 'bot'; text: string; quellen?: string[] }
 
 export default function App() {
+  const [workspaceId, setWorkspaceId] = useState(() => sessionStorage.getItem('rag_workspace') ?? '')
   const [dateiname, setDateiname] = useState<string | null>(null)
   const [chunks, setChunks] = useState<number | null>(null)
   const [nachrichten, setNachrichten] = useState<Nachricht[]>([])
@@ -20,9 +21,13 @@ export default function App() {
     try {
       const form = new FormData()
       form.append('datei', datei)
-      const res = await fetch(`${API}/dokument`, { method: 'POST', body: form })
+      const headers: Record<string, string> = {}
+      if (workspaceId) headers['X-Workspace-ID'] = workspaceId
+      const res = await fetch(`${API}/dokument`, { method: 'POST', body: form, headers })
       if (!res.ok) throw new Error((await res.json()).detail)
       const data = await res.json()
+      setWorkspaceId(data.workspace_id)
+      sessionStorage.setItem('rag_workspace', data.workspace_id)
       setDateiname(data.dateiname); setChunks(data.chunks)
       setNachrichten([{ rolle: 'bot', text: `✅ "${data.dateiname}" geladen — ${data.chunks} Chunks indexiert. Stell mir eine Frage!` }])
     } catch (e) { setFehler(e instanceof Error ? e.message : 'Fehler') }
@@ -37,7 +42,7 @@ export default function App() {
     try {
       const res = await fetch(`${API}/fragen`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Workspace-ID': workspaceId },
         body: JSON.stringify({ frage: f }),
       })
       if (!res.ok) throw new Error((await res.json()).detail)
@@ -48,7 +53,17 @@ export default function App() {
   }
 
   async function leeren() {
-    await fetch(`${API}/dokumente`, { method: 'DELETE' })
+    if (!workspaceId) return
+    const res = await fetch(`${API}/dokumente`, {
+      method: 'DELETE',
+      headers: { 'X-Workspace-ID': workspaceId },
+    })
+    if (!res.ok) {
+      setFehler('Dokumente konnten nicht gelöscht werden. Bitte erneut versuchen.')
+      return
+    }
+    sessionStorage.removeItem('rag_workspace')
+    setWorkspaceId('')
     setDateiname(null); setChunks(null); setNachrichten([])
   }
 
