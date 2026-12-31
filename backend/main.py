@@ -1,11 +1,14 @@
+import logging
 import uuid
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from rag import dokument_laden, fragen, kollektion_leeren
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="RAG Document Q&A")
 
 app.add_middleware(
@@ -36,6 +39,7 @@ def _workspace_id(value: str | None, *, create: bool = False) -> str:
 def root():
     return {"service": "RAG Document Q&A", "status": "ok", "docs": "/docs"}
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -51,11 +55,20 @@ async def dokument_hochladen(
     erlaubt = {".pdf", ".txt", ".md"}
     suffix = "." + dateiname.rsplit(".", 1)[-1].lower()
     if suffix not in erlaubt:
-        raise HTTPException(400, f"Nur {', '.join(erlaubt)} erlaubt.")
+        raise HTTPException(400, f"Nur {', '.join(sorted(erlaubt))} erlaubt.")
+
     inhalt = await datei.read(10 * 1024 * 1024 + 1)
     if len(inhalt) > 10 * 1024 * 1024:
         raise HTTPException(400, "Datei zu groß (max. 10 MB).")
-    anzahl = dokument_laden(inhalt, dateiname, workspace_id)
+
+    try:
+        anzahl = await run_in_threadpool(dokument_laden, inhalt, dateiname, workspace_id)
+    except ValueError:
+        raise HTTPException(400, "Das Dokument enthält keinen lesbaren Text.") from None
+    except Exception as exc:
+        logger.exception("Document processing failed")
+        raise HTTPException(502, "Dokument konnte nicht verarbeitet werden.") from exc
+
     return {"dateiname": dateiname, "chunks": anzahl, "workspace_id": workspace_id}
 
 
@@ -64,8 +77,16 @@ def frage_stellen(
     body: FrageRequest,
     x_workspace_id: str | None = Header(default=None, alias="X-Workspace-ID"),
 ):
+    frage = body.frage.strip()
+    if not frage:
+        raise HTTPException(400, "Frage darf nicht leer sein.")
+
     workspace_id = _workspace_id(x_workspace_id)
-    return fragen(body.frage.strip(), workspace_id)
+    try:
+        return fragen(frage, workspace_id)
+    except Exception as exc:
+        logger.exception("Question answering failed")
+        raise HTTPException(502, "Die Frage konnte nicht verarbeitet werden.") from exc
 
 
 @app.delete("/dokumente")
