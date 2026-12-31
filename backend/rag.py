@@ -1,5 +1,6 @@
 """RAG-Engine: Dokument-Chunking, Embedding via Gemini, Suche via ChromaDB."""
 from __future__ import annotations
+
 import io
 import os
 import re
@@ -64,8 +65,11 @@ def _embed(texts: list[str]) -> list[list[float]]:
 
 def dokument_laden(inhalt: bytes, dateiname: str, workspace_id: str) -> int:
     if dateiname.lower().endswith(".pdf"):
-        reader = PyPDF2.PdfReader(io.BytesIO(inhalt))
-        text = "\n".join(s.extract_text() or "" for s in reader.pages)
+        try:
+            reader = PyPDF2.PdfReader(io.BytesIO(inhalt))
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        except (PyPDF2.errors.PdfReadError, OSError) as exc:
+            raise ValueError("Das PDF ist ungültig oder kann nicht gelesen werden.") from exc
     else:
         text = inhalt.decode("utf-8", errors="ignore")
 
